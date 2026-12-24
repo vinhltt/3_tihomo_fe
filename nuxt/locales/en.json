@@ -1329,6 +1329,7 @@
             "metaTitle": "Login with Google - Cover",
             "signIn": "Sign in",
             "subtitle": "Enter your email and password to login",
+            "apiKeySubtitle": "Paste your API key to sign in",
             "email": "Email",
             "emailPlaceholder": "Enter Email",
             "password": "Password",
@@ -1344,13 +1345,20 @@
             "signUp": "Sign up",
             "imageAlt": "image",
             "logoAlt": "Logo",
-            "coverImageAlt": "Cover Image"
+            "coverImageAlt": "Cover Image",
+            "modePassword": "Password",
+            "modeApiKey": "API key",
+            "passwordUnsupported": "Password sign-in is not supported yet. Use an API key or Google.",
+            "apiKey": "API key",
+            "apiKeyPlaceholder": "Paste your API key",
+            "signInWithApiKey": "Sign in with API key"
         },
         "validation": {
             "emailRequired": "Email is required",
             "emailInvalid": "Please enter a valid email address",
             "passwordRequired": "Password is required",
-            "passwordMinLength": "Password must be at least 6 characters"
+            "passwordMinLength": "Password must be at least 6 characters",
+            "apiKeyRequired": "API key is required"
         },
         "errors": {
             "loginFailed": "Login failed. Please try again.",
@@ -1364,7 +1372,8 @@
             "cancelled": "{provider} sign-in was cancelled or failed.",
             "emptyResponse": "The sign-in response is empty.",
             "missingAccessToken": "The sign-in response has no access token.",
-            "unsupportedProvider": "Unsupported sign-in provider: {provider}"
+            "unsupportedProvider": "Unsupported sign-in provider: {provider}",
+            "apiKeyLoginFailed": "API key sign-in failed. Check the key and try again."
         }
     }
 }

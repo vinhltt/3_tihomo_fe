@@ -1,6 +1,6 @@
 import { logger } from '~/utils/logger'
 import { defineStore } from 'pinia'
-import type { LoginRequest, LoginResponse, User, ApiResponse } from '@/types/auth'
+import type { LoginRequest, LoginResponse, User, ApiResponse, ApiKeyExchangeResponse } from '@/types/auth'
 import type { ApiError } from '@/types/api'
 
 type AuthState = {
@@ -332,6 +332,78 @@ export const useAuthStore = defineStore('auth', {
           ? { messageKey: error.messageKey, message: error.message }
           : { messageKey: 'auth.errors.socialLoginFailed', message: error?.message || 'Social login failed' }
         logger.error('❌ Social login storage error:', error)
+        return false
+      } finally {
+        this.isLoading = false
+      }
+    },
+
+    /**
+     * Login with an API key: exchange it for an access token through the gateway. The raw key is never stored or logged. (EN)
+     * Đăng nhập bằng API key: đổi key lấy access token qua gateway. Key thô không bao giờ được lưu hoặc ghi log. (VI)
+     */
+    async loginWithApiKey(rawKey: string): Promise<boolean> {
+      const apiKey = rawKey.trim()
+      if (!apiKey) {
+        this.error = { messageKey: 'auth.validation.apiKeyRequired', message: 'API key is required' }
+        return false
+      }
+
+      this.isLoading = true
+      this.error = null
+
+      try {
+        // The endpoint binds [FromBody] string: the body must be a JSON string literal.
+        // Endpoint nhận [FromBody] string: body phải là chuỗi JSON.
+        const data = await $fetch<ApiKeyExchangeResponse>('/api/identity/v1/api-keys/exchange', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(apiKey)
+        })
+
+        // The proxy forwards backend error bodies with a 2xx status, so check the payload itself.
+        // Proxy trả body lỗi của backend với mã 2xx, nên phải kiểm tra payload.
+        const expiresAtMs = Date.parse(data?.expiresAt ?? '')
+        if (!data?.accessToken || Number.isNaN(expiresAtMs)) {
+          throw new Error('Invalid API key exchange response')
+        }
+
+        const now = new Date().toISOString()
+        const email = data.userEmail || ''
+        this.token = data.accessToken
+        this.refreshToken = null
+        this.user = {
+          id: data.userId || '',
+          email,
+          firstName: email.split('@')[0] || 'User',
+          lastName: '',
+          isActive: true,
+          emailConfirmed: true,
+          roles: [],
+          createdAt: now,
+          updatedAt: now
+        }
+        this.isAuthenticated = true
+
+        // Cookie lifetime follows the token expiry, in seconds.
+        // Thời hạn cookie theo thời điểm hết hạn của token, tính bằng giây.
+        const tokenCookie = useCookie('auth-token', {
+          ...getSecureCookieSettings(),
+          maxAge: Math.max(0, Math.floor((expiresAtMs - Date.now()) / 1000)),
+        })
+        tokenCookie.value = data.accessToken
+
+        // An API key session has no refresh token.
+        // Phiên API key không có refresh token.
+        const refreshCookie = useCookie('refresh-token')
+        refreshCookie.value = null
+
+        return true
+      } catch (error: any) {
+        // Never log the error object: a fetch error can carry the request body (the key).
+        // Không log object lỗi: lỗi fetch có thể chứa request body (key).
+        logger.warn('API key login failed', { status: error?.statusCode ?? error?.status })
+        this.error = { messageKey: 'auth.errors.apiKeyLoginFailed', message: 'API key login failed' }
         return false
       } finally {
         this.isLoading = false

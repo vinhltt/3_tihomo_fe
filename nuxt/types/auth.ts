@@ -170,6 +170,18 @@ export type SocialLoginRequest = {
 }
 
 /**
+ * API key exchange response from the Identity service (EN)
+ * Phản hồi đổi API key lấy access token từ Identity service (VI)
+ */
+export type ApiKeyExchangeResponse = {
+  accessToken: string
+  expiresAt: string
+  tokenType: string
+  userId: string
+  userEmail: string
+}
+
+/**
  * Social login response from provider (EN)
  * Phản hồi đăng nhập xã hội từ nhà cung cấp (VI)
  */
