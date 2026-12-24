@@ -402,7 +402,11 @@ export const useAuthStore = defineStore('auth', {
       } catch (error: any) {
         // Never log the error object: a fetch error can carry the request body (the key).
         // Không log object lỗi: lỗi fetch có thể chứa request body (key).
-        logger.warn('API key login failed', { status: error?.statusCode ?? error?.status })
+        logger.warn('API key login failed', {
+          component: 'AuthStore',
+          action: 'loginWithApiKey',
+          metadata: { status: error?.statusCode ?? error?.status }
+        })
         this.error = { messageKey: 'auth.errors.apiKeyLoginFailed', message: 'API key login failed' }
         return false
       } finally {
