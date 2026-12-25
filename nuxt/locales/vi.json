@@ -1354,10 +1354,6 @@
             "signInWithApiKey": "Đăng nhập bằng API key"
         },
         "validation": {
-            "emailRequired": "Vui lòng nhập email",
-            "emailInvalid": "Vui lòng nhập địa chỉ email hợp lệ",
-            "passwordRequired": "Vui lòng nhập mật khẩu",
-            "passwordMinLength": "Mật khẩu phải có ít nhất 6 ký tự",
             "apiKeyRequired": "Vui lòng nhập API key"
         },
         "errors": {

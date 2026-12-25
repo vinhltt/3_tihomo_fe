@@ -1354,10 +1354,6 @@
             "signInWithApiKey": "Sign in with API key"
         },
         "validation": {
-            "emailRequired": "Email is required",
-            "emailInvalid": "Please enter a valid email address",
-            "passwordRequired": "Password is required",
-            "passwordMinLength": "Password must be at least 6 characters",
             "apiKeyRequired": "API key is required"
         },
         "errors": {

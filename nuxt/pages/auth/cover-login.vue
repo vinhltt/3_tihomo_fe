@@ -89,6 +89,7 @@
                                     class="btn flex-1"
                                     :class="loginMode === 'apiKey' ? 'btn-primary' : 'btn-outline-primary'"
                                     :aria-pressed="loginMode === 'apiKey'"
+                                    :disabled="isLoading"
                                     @click="setLoginMode('apiKey')"
                                 >
                                     {{ $t('auth.login.modeApiKey') }}
@@ -98,6 +99,7 @@
                                     class="btn flex-1"
                                     :class="loginMode === 'password' ? 'btn-primary' : 'btn-outline-primary'"
                                     :aria-pressed="loginMode === 'password'"
+                                    :disabled="isLoading"
                                     @click="setLoginMode('password')"
                                 >
                                     {{ $t('auth.login.modePassword') }}
@@ -148,14 +150,16 @@
                             <div v-else>
                                 <label for="ApiKey">{{ $t('auth.login.apiKey') }}</label>
                                 <div class="relative text-white-dark">
+                                    <!-- Not type="password": browsers offer to save it. The value is masked with CSS instead. -->
                                     <input
                                         id="ApiKey"
                                         v-model="apiKey"
-                                        type="password"
+                                        type="text"
                                         autocomplete="off"
                                         spellcheck="false"
                                         :placeholder="$t('auth.login.apiKeyPlaceholder')"
-                                        class="form-input ps-10 placeholder:text-white-dark"
+                                        class="form-input ps-10 [-webkit-text-security:disc] placeholder:text-white-dark placeholder:[-webkit-text-security:none]"
+                                        :disabled="isLoading"
                                     />
                                     <span class="absolute start-4 top-1/2 -translate-y-1/2">
                                         <icon-lock-dots :fill="true" />
@@ -348,10 +352,12 @@ const handleApiKeyLogin = async (): Promise<void> => {
             // Redirect to returnUrl or home page
             const returnUrl = route.query.returnUrl as string
             const redirectTo = returnUrl && typeof returnUrl === 'string' ? returnUrl : '/'
-            await router.push(redirectTo)
+            try {
+                await router.push(redirectTo)
+            } catch (err) {
+                logger.error('API key login redirect failed', err)
+            }
         }
-    } catch (err) {
-        logger.error('API key login error')
     } finally {
         apiKey.value = ''
     }

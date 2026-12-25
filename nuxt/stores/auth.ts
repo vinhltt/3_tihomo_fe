@@ -365,7 +365,10 @@ export const useAuthStore = defineStore('auth', {
         // Proxy trả body lỗi của backend với mã 2xx, nên phải kiểm tra payload.
         const expiresAtMs = Date.parse(data?.expiresAt ?? '')
         if (!data?.accessToken || Number.isNaN(expiresAtMs)) {
-          throw new Error('Invalid API key exchange response')
+          // Copy only the ProblemDetails status: the rest of the error body may be sensitive.
+          // Chỉ lấy status của ProblemDetails: phần còn lại của body lỗi có thể nhạy cảm.
+          const status = (data as { status?: unknown } | undefined)?.status
+          throw Object.assign(new Error('Invalid API key exchange response'), typeof status === 'number' ? { status } : {})
         }
 
         const now = new Date().toISOString()
