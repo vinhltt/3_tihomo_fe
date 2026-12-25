@@ -1329,6 +1329,7 @@
             "metaTitle": "Đăng nhập với Google - Cover",
             "signIn": "Đăng nhập",
             "subtitle": "Nhập email và mật khẩu để đăng nhập",
+            "apiKeySubtitle": "Dán API key để đăng nhập",
             "email": "Email",
             "emailPlaceholder": "Nhập email",
             "password": "Mật khẩu",
@@ -1344,13 +1345,16 @@
             "signUp": "Đăng ký",
             "imageAlt": "hình ảnh",
             "logoAlt": "Logo",
-            "coverImageAlt": "Ảnh bìa"
+            "coverImageAlt": "Ảnh bìa",
+            "modePassword": "Mật khẩu",
+            "modeApiKey": "API key",
+            "passwordUnsupported": "Chưa hỗ trợ đăng nhập bằng mật khẩu. Hãy dùng API key hoặc Google.",
+            "apiKey": "API key",
+            "apiKeyPlaceholder": "Dán API key của bạn",
+            "signInWithApiKey": "Đăng nhập bằng API key"
         },
         "validation": {
-            "emailRequired": "Vui lòng nhập email",
-            "emailInvalid": "Vui lòng nhập địa chỉ email hợp lệ",
-            "passwordRequired": "Vui lòng nhập mật khẩu",
-            "passwordMinLength": "Mật khẩu phải có ít nhất 6 ký tự"
+            "apiKeyRequired": "Vui lòng nhập API key"
         },
         "errors": {
             "loginFailed": "Đăng nhập thất bại. Vui lòng thử lại.",
@@ -1364,7 +1368,8 @@
             "cancelled": "Đăng nhập bằng {provider} đã bị hủy hoặc thất bại.",
             "emptyResponse": "Phản hồi đăng nhập bị trống.",
             "missingAccessToken": "Phản hồi đăng nhập không có access token.",
-            "unsupportedProvider": "Nhà cung cấp đăng nhập không được hỗ trợ: {provider}"
+            "unsupportedProvider": "Nhà cung cấp đăng nhập không được hỗ trợ: {provider}",
+            "apiKeyLoginFailed": "Đăng nhập bằng API key thất bại. Hãy kiểm tra key và thử lại."
         }
     }
 } 

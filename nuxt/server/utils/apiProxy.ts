@@ -51,10 +51,10 @@ export async function createApiProxy(event: H3Event, options: ProxyOptions) {
   })
   
   try {
-    // Get the request body if it exists
+    // Get the raw request body if it exists and forward it byte-for-byte (JSON string, form, multipart)
     let body: any = undefined
     if (['POST', 'PUT', 'PATCH'].includes(getMethod(event))) {
-      body = await readBody(event)
+      body = await readRawBody(event, false)
     }
     logger.dev('targetUrl', targetUrl);
     // Make the proxy request

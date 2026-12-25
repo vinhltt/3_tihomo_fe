@@ -78,53 +78,93 @@
                     <div class="w-full max-w-[440px] lg:mt-16">
                         <div class="mb-10">
                             <h1 class="text-3xl font-extrabold uppercase !leading-snug text-primary md:text-4xl">{{ $t('auth.login.signIn') }}</h1>
-                            <p class="text-base font-bold leading-normal text-white-dark">{{ $t('auth.login.subtitle') }}</p>
+                            <p class="text-base font-bold leading-normal text-white-dark">
+                                {{ loginMode === 'apiKey' ? $t('auth.login.apiKeySubtitle') : $t('auth.login.subtitle') }}
+                            </p>
                         </div>                        <form class="space-y-5 dark:text-white" @submit.prevent="handleLogin">
-                            <div>
-                                <label for="Email">{{ $t('auth.login.email') }}</label>
-                                <div class="relative text-white-dark">
-                                    <input
-                                        id="Email"
-                                        v-model="loginForm.email"
-                                        type="email"
-                                        :placeholder="$t('auth.login.emailPlaceholder')"
-                                        class="form-input ps-10 placeholder:text-white-dark"
-                                        :class="{ 'border-red-500': emailError }"
-                                        required
-                                    />
-                                    <span class="absolute start-4 top-1/2 -translate-y-1/2">
-                                        <icon-mail :fill="true" />
-                                    </span>
-                                </div>
-                                <p v-if="emailError" class="mt-1 text-sm text-red-500">{{ $t(emailError) }}</p>
+                            <!-- Login mode switch -->
+                            <div class="flex gap-2" role="group">
+                                <button
+                                    type="button"
+                                    class="btn flex-1"
+                                    :class="loginMode === 'apiKey' ? 'btn-primary' : 'btn-outline-primary'"
+                                    :aria-pressed="loginMode === 'apiKey'"
+                                    :disabled="isLoading"
+                                    @click="setLoginMode('apiKey')"
+                                >
+                                    {{ $t('auth.login.modeApiKey') }}
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn flex-1"
+                                    :class="loginMode === 'password' ? 'btn-primary' : 'btn-outline-primary'"
+                                    :aria-pressed="loginMode === 'password'"
+                                    :disabled="isLoading"
+                                    @click="setLoginMode('password')"
+                                >
+                                    {{ $t('auth.login.modePassword') }}
+                                </button>
                             </div>
-                            <div>
-                                <label for="Password">{{ $t('auth.login.password') }}</label>
+
+                            <template v-if="loginMode === 'password'">
+                                <p class="rounded-md bg-warning-light p-3 text-sm text-warning dark:bg-warning/10">{{ $t('auth.login.passwordUnsupported') }}</p>
+                                <div>
+                                    <label for="Email">{{ $t('auth.login.email') }}</label>
+                                    <div class="relative text-white-dark">
+                                        <input
+                                            id="Email"
+                                            v-model="loginForm.email"
+                                            type="email"
+                                            :placeholder="$t('auth.login.emailPlaceholder')"
+                                            class="form-input ps-10 placeholder:text-white-dark"
+                                            disabled
+                                        />
+                                        <span class="absolute start-4 top-1/2 -translate-y-1/2">
+                                            <icon-mail :fill="true" />
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="Password">{{ $t('auth.login.password') }}</label>
+                                    <div class="relative text-white-dark">
+                                        <input
+                                            id="Password"
+                                            v-model="loginForm.password"
+                                            type="password"
+                                            :placeholder="$t('auth.login.passwordPlaceholder')"
+                                            class="form-input ps-10 placeholder:text-white-dark"
+                                            disabled
+                                        />
+                                        <span class="absolute start-4 top-1/2 -translate-y-1/2">
+                                            <icon-lock-dots :fill="true" />
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="flex cursor-pointer items-center">
+                                        <input v-model="rememberMe" type="checkbox" class="form-checkbox bg-white dark:bg-black" disabled />
+                                        <span class="text-white-dark">{{ $t('auth.login.rememberMe') }}</span>
+                                    </label>
+                                </div>
+                            </template>
+                            <div v-else>
+                                <label for="ApiKey">{{ $t('auth.login.apiKey') }}</label>
                                 <div class="relative text-white-dark">
+                                    <!-- Not type="password": browsers offer to save it. The value is masked with CSS instead. -->
                                     <input
-                                        id="Password"
-                                        v-model="loginForm.password"
-                                        type="password"
-                                        :placeholder="$t('auth.login.passwordPlaceholder')"
-                                        class="form-input ps-10 placeholder:text-white-dark"
-                                        :class="{ 'border-red-500': passwordError }"
-                                        required
+                                        id="ApiKey"
+                                        v-model="apiKey"
+                                        type="text"
+                                        autocomplete="off"
+                                        spellcheck="false"
+                                        :placeholder="$t('auth.login.apiKeyPlaceholder')"
+                                        class="form-input ps-10 [-webkit-text-security:disc] placeholder:text-white-dark placeholder:[-webkit-text-security:none]"
+                                        :disabled="isLoading"
                                     />
                                     <span class="absolute start-4 top-1/2 -translate-y-1/2">
                                         <icon-lock-dots :fill="true" />
                                     </span>
                                 </div>
-                                <p v-if="passwordError" class="mt-1 text-sm text-red-500">{{ $t(passwordError) }}</p>
-                            </div>
-                            <div>
-                                <label class="flex cursor-pointer items-center">
-                                    <input
-                                        v-model="rememberMe"
-                                        type="checkbox"
-                                        class="form-checkbox bg-white dark:bg-black"
-                                    />
-                                    <span class="text-white-dark">{{ $t('auth.login.rememberMe') }}</span>
-                                </label>
                             </div>
 
                             <!-- Error Message -->
@@ -144,7 +184,7 @@
                             <button
                                 type="submit"
                                 class="btn btn-gradient !mt-6 w-full border-0 uppercase shadow-[0_10px_20px_-10px_rgba(67,97,238,0.44)]"
-                                :disabled="isLoading"
+                                :disabled="loginMode === 'password' || isLoading"
                             >
                                 <span v-if="isLoading" class="mr-2">
                                     <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -152,7 +192,7 @@
                                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                     </svg>
                                 </span>
-                                {{ isLoading ? $t('auth.login.signingIn') : $t('auth.login.signIn') }}
+                                {{ isLoading ? $t('auth.login.signingIn') : loginMode === 'apiKey' ? $t('auth.login.signInWithApiKey') : $t('auth.login.signIn') }}
                             </button>
                         </form>
 
@@ -252,7 +292,7 @@ definePageMeta({
 })
 
 const store = useAppStore()
-const { login, isLoading, error: loginError, clearError } = useAuth()
+const { isLoading, error: loginError, clearError } = useAuth()
 const { loginWith, isLoading: socialLoading, error: socialError, initializeProviders } = useSocialAuth()
 const authStore = useAuthStore()
 const router = useRouter()
@@ -276,61 +316,50 @@ const loginForm = reactive({
 })
 
 const rememberMe = ref(false)
-// Validation messages hold a translation key; the template translates them.
-const emailError = ref('')
-const passwordError = ref('')
 const currentSocialProvider = ref<SocialProvider | null>(null)
 
-// Form validation
-const validateForm = (): boolean => {
-    emailError.value = ''
-    passwordError.value = ''
+// Login mode: API key is the default; password sign-in is shown but disabled.
+type LoginMode = 'apiKey' | 'password'
+const loginMode = ref<LoginMode>('apiKey')
+// The raw key lives only in this ref and is cleared after every submit.
+const apiKey = ref('')
 
-    let isValid = true
-
-    if (!loginForm.email) {
-        emailError.value = 'auth.validation.emailRequired'
-        isValid = false
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginForm.email)) {
-        emailError.value = 'auth.validation.emailInvalid'
-        isValid = false
-    }
-
-    if (!loginForm.password) {
-        passwordError.value = 'auth.validation.passwordRequired'
-        isValid = false
-    } else if (loginForm.password.length < 6) {
-        passwordError.value = 'auth.validation.passwordMinLength'
-        isValid = false
-    }
-
-    return isValid
+const setLoginMode = (mode: LoginMode): void => {
+    loginMode.value = mode
+    apiKey.value = ''
+    clearError()
 }
 
-// Handle form submission
+// Handle form submission (password mode is disabled and sends no request)
 const handleLogin = async (): Promise<void> => {
-    clearError()
-
-    if (!validateForm()) {
+    if (loginMode.value === 'password') {
         return
     }
 
+    await handleApiKeyLogin()
+}
+
+// Handle API key login
+const handleApiKeyLogin = async (): Promise<void> => {
+    clearError()
+
     try {
-        const success = await login({
-            email: loginForm.email,
-            password: loginForm.password,
-        })
+        const success = await authStore.loginWithApiKey(apiKey.value)
 
         if (success) {
-            logger.dev('Login successful')
-            
+            logger.dev('API key login successful')
+
             // Redirect to returnUrl or home page
             const returnUrl = route.query.returnUrl as string
             const redirectTo = returnUrl && typeof returnUrl === 'string' ? returnUrl : '/'
-            await router.push(redirectTo)
+            try {
+                await router.push(redirectTo)
+            } catch (err) {
+                logger.error('API key login redirect failed', err)
+            }
         }
-    } catch (err) {
-        logger.error('Login error:', err)
+    } finally {
+        apiKey.value = ''
     }
 }
 
@@ -397,13 +426,8 @@ onMounted(async () => {
 })
 
 // Clear errors when user starts typing
-watch(() => loginForm.email, () => {
-    if (emailError.value) emailError.value = ''
-    if (loginError.value) clearError()
-})
-
-watch(() => loginForm.password, () => {
-    if (passwordError.value) passwordError.value = ''
-    if (loginError.value) clearError()
+watch(apiKey, (value) => {
+    // Ignore the programmatic clear after submit so a failed login keeps its error.
+    if (value && loginError.value) clearError()
 })
 </script>
